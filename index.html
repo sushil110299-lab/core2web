@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Core2Web — Hand-drawn IT Courses + Tech Orbit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+  <style>
+    * { border-color: #2d2d2d; }
+    body {
+      background-color: #fdfbf7;
+      background-image: radial-gradient(#e5e0d8 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      font-family: 'Patrick Hand', cursive;
+      color: #2d2d2d;
+    }
+    .wobbly { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+    .wobbly-md { border-radius: 45px 225px 35px 245px / 245px 35px 225px 45px; }
+    .wobbly-lg { border-radius: 85px 255px 55px 255px / 255px 55px 255px 85px; }
+    .shadow-hard { box-shadow: 5px 5px 0px 0px #2d2d2d; }
+    .shadow-hard-sm { box-shadow: 3px 3px 0px 0px #2d2d2d; }
+    .shadow-hard-lg { box-shadow: 8px 8px 0px 0px #2d2d2d; }
+    .shadow-card { box-shadow: 4px 4px 0px 0px rgba(45,45,45,0.12); }
+    .btn-press { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .btn-press:active { transform: translate(4px,4px); box-shadow: none !important; }
+    .input-focus-ring:focus { outline: none; border-color: #2d5da1; box-shadow: 0 0 0 3px rgba(45,93,161,0.25); }
+    .tape-strip {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+      width: 80px; height: 28px; background: rgba(200,190,170,0.65); border: 1px solid #2d2d2d30;
+      border-top: none; border-radius: 12px 12px 8px 8px; pointer-events: none; backdrop-filter: blur(1px);
+    }
+    .thumbtack {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(6deg);
+      width: 22px; height: 22px; background: #ff4d4d; border-radius: 50%; border: 2px solid #2d2d2d;
+      box-shadow: 2px 2px 0px 0px #2d2d2d; z-index: 5;
+    }
+    .thumbtack::after { content: "●"; position: absolute; top: 2px; left: 4px; font-size: 12px; color: #fdfbf7; opacity: 0.7; }
+    .speech-tail { position: absolute; bottom: -16px; left: 32px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 8px solid transparent; border-top: 20px solid white; filter: drop-shadow(3px 3px 0px #2d2d2d); }
+    .speech-tail-border { position: absolute; bottom: -20px; left: 28px; width: 0; height: 0; border-left: 22px solid transparent; border-right: 12px solid transparent; border-top: 24px solid #2d2d2d; z-index: 0; }
+    .wavy-underline { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-style: wavy; text-underline-offset: 8px; }
+    @keyframes gentleBounce { 0%,100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+    .bounce-gentle { animation: gentleBounce 3s ease-in-out infinite; }
+    .card-hover-rotate { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover-rotate:hover { transform: rotate(1deg) translateY(-4px); box-shadow: 8px 8px 0px 0px rgba(45,45,45,0.15); }
+    .sticky-tag { background-color: #fff9c4; display: inline-block; padding: 0.25rem 1rem; font-family: 'Kalam', cursive; font-weight: 700; transform: rotate(-2deg); border: 2px solid #2d2d2d; box-shadow: 2px 2px 0px #2d2d2d; }
+    .border-dashed-custom { border: 2px dashed #2d2d2d; }
+    h1,h2,h3,h4,.heading-font { font-family: 'Kalam', cursive; font-weight: 700; letter-spacing: -0.01em; }
+    body,button,input,textarea,.body-font { font-family: 'Patrick Hand', cursive; }
+    @keyframes pulseGlow { 0%,100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.02); } }
+    .custom-pulse { animation: pulseGlow 4s ease-in-out infinite; }
+
+    #intro-splash {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: #fdfbf7;
+      background-image: radial-gradient(#e5e0d8 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      z-index: 1000; display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.5s ease;
+    }
+    #intro-splash.fade-out { opacity: 0; pointer-events: none; }
+    #main-content { transition: opacity 0.5s ease; }
+    .orbit-container { width: min(80vw, 500px); height: min(80vw, 500px); position: relative; margin: auto; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(45,45,45,0.6); backdrop-filter: blur(3px);
+      z-index: 500; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: #fdfbf7; border: 3px solid #2d2d2d; padding: 2rem;
+      max-width: 480px; width: 90%; position: relative;
+      box-shadow: 8px 8px 0px 0px #2d2d2d;
+      border-radius: 45px 225px 35px 245px / 245px 35px 225px 45px;
+      transform: scale(0.9) translateY(20px); transition: transform 0.2s ease;
+    }
+    .modal-overlay.open .modal-box { transform: scale(1) translateY(0); }
+
+    /* Toast */
+    #toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 600; display: flex; flex-direction: column; gap: 0.75rem; }
+    .toast {
+      background: #fff9c4; border: 2px solid #2d2d2d; box-shadow: 4px 4px 0px #2d2d2d;
+      padding: 0.75rem 1.25rem; font-family: 'Patrick Hand', cursive; font-size: 1rem;
+      border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      animation: toastIn 0.3s ease forwards;
+      max-width: 280px;
+    }
+    @keyframes toastIn { from { opacity:0; transform: translateX(40px); } to { opacity:1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity:1; transform: translateX(0); } to { opacity:0; transform: translateX(40px); } }
+    .toast.out { animation: toastOut 0.3s ease forwards; }
+
+    /* Tabs */
+    .tab-btn { border: 2px solid #2d2d2d; padding: 0.5rem 1.25rem; cursor: pointer; background: white; font-family: 'Patrick Hand', cursive; font-size: 1rem; transition: all 0.1s; }
+    .tab-btn.active { background: #2d2d2d; color: #fdfbf7; box-shadow: 3px 3px 0px 0px #ff4d4d; }
+    .tab-btn:hover:not(.active) { background: #fff9c4; }
+
+    /* FAQ accordion */
+    .faq-item { border: 2px solid #2d2d2d; margin-bottom: 0.75rem; border-radius: 12px 120px 12px 120px / 120px 12px 120px 12px; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: white; padding: 1rem 1.25rem; font-family: 'Patrick Hand', cursive; font-size: 1.1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-q:hover { background: #fff9c4; }
+    .faq-a { background: #fdfbf7; padding: 0 1.25rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; font-size: 1rem; line-height: 1.6; }
+    .faq-a.open { max-height: 200px; padding: 1rem 1.25rem; border-top: 2px dashed #2d2d2d; }
+
+    /* Progress bar */
+    .progress-bar-track { background: #e5e0d8; border: 2px solid #2d2d2d; border-radius: 999px; height: 14px; overflow: hidden; }
+    .progress-bar-fill { background: #ff4d4d; height: 100%; border-radius: 999px; transition: width 1s ease; }
+
+    /* Counter */
+    @keyframes countUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+    .counter-val { animation: countUp 0.5s ease forwards; }
+
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+
+    /* Course card badge */
+    .course-badge { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border: 2px solid #2d2d2d; font-family: 'Kalam', cursive; }
+
+    /* Rating stars */
+    .star { color: #f59e0b; }
+
+    /* Floating nav dot */
+    .nav-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #2d2d2d; cursor: pointer; transition: all 0.2s; }
+    .nav-dot.active { background: #ff4d4d; width: 14px; height: 14px; }
+
+    /* Sticky nav on scroll */
+    .sticky-nav { position: sticky; top: 0; z-index: 100; background: rgba(253,251,247,0.95); backdrop-filter: blur(8px); border-bottom: 2px dashed #2d2d2d; }
+
+    /* Search bar */
+    .search-input { border: 2px solid #2d2d2d; background: white; padding: 0.5rem 1rem; font-family: 'Patrick Hand', cursive; font-size: 1rem; outline: none; }
+    .search-input:focus { border-color: #2d5da1; box-shadow: 0 0 0 3px rgba(45,93,161,0.2); }
+
+    /* Coupon */
+    .coupon { border: 3px dashed #2d2d2d; background: #fff9c4; padding: 1rem 1.5rem; position: relative; }
+    .coupon::before { content: ''; position: absolute; left: -12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; background: #fdfbf7; border-radius: 50%; border: 3px dashed #2d2d2d; }
+    .coupon::after { content: ''; position: absolute; right: -12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; background: #fdfbf7; border-radius: 50%; border: 3px dashed #2d2d2d; }
+
+    /* Scroll-reveal */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Mobile menu */
+    #mobile-menu { display: none; }
+    #mobile-menu.open { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO SPLASH -->
+  <div id="intro-splash">
+    <div id="orbiting-root" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+      <div class="text-center text-gray-500">Loading Tech Orbit...</div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- MODALS -->
+  <!-- Enroll Modal -->
+  <div class="modal-overlay" id="modal-enroll">
+    <div class="modal-box">
+      <div class="tape-strip"></div>
+      <button onclick="closeModal('modal-enroll')" class="absolute top-4 right-5 text-2xl font-bold hover:text-[#ff4d4d]">✕</button>
+      <h3 class="text-3xl mb-4 mt-2">Enroll Now 🎉</h3>
+      <p class="mb-4 text-lg" id="modal-course-title">Full-Stack Master</p>
+      <input type="text" placeholder="Your name" class="search-input wobbly w-full mb-3" id="enroll-name">
+      <input type="email" placeholder="Email address" class="search-input wobbly w-full mb-3" id="enroll-email">
+      <input type="tel" placeholder="Phone number" class="search-input wobbly w-full mb-4" id="enroll-phone">
+      <div class="coupon mb-4">
+        <p class="font-bold text-sm mb-1">🏷️ Got a coupon?</p>
+        <div class="flex gap-2">
+          <input type="text" placeholder="CORE20" id="coupon-input" class="search-input flex-1" style="border-radius:8px;">
+          <button onclick="applyCoupon()" class="btn-press bg-[#2d5da1] text-white border-2 border-[#2d2d2d] px-4 py-2 shadow-hard-sm wobbly">Apply</button>
+        </div>
+        <p id="coupon-msg" class="text-sm mt-1 hidden text-green-700 font-bold">✅ 20% off applied!</p>
+      </div>
+      <button onclick="submitEnroll()" class="btn-press w-full bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] py-3 text-xl shadow-hard wobbly">Confirm Enrolment ✍️</button>
+    </div>
+  </div>
+
+  <!-- Webinar Modal -->
+  <div class="modal-overlay" id="modal-webinar">
+    <div class="modal-box">
+      <div class="thumbtack"></div>
+      <button onclick="closeModal('modal-webinar')" class="absolute top-4 right-5 text-2xl font-bold hover:text-[#ff4d4d]">✕</button>
+      <h3 class="text-3xl mb-2 mt-2">Free Webinar 🖥️</h3>
+      <p class="text-lg mb-4">Next session: <strong>Sat, Apr 12 · 11AM IST</strong></p>
+      <div class="bg-white border-2 border-[#2d2d2d] p-3 rounded mb-4">
+        <p class="font-bold mb-1">Topics covered:</p>
+        <ul class="list-disc list-inside space-y-1 text-base">
+          <li>Roadmap to full-stack in 6 months</li>
+          <li>Live Q&A with mentors</li>
+          <li>Free resource pack worth ₹999</li>
+        </ul>
+      </div>
+      <input type="email" placeholder="Your email to reserve seat" class="search-input wobbly w-full mb-4" id="webinar-email">
+      <button onclick="submitWebinar()" class="btn-press w-full bg-[#2d5da1] text-white border-2 border-[#2d2d2d] py-3 text-xl shadow-hard wobbly">Reserve My Seat 🙋</button>
+    </div>
+  </div>
+
+  <!-- Demo Modal -->
+  <div class="modal-overlay" id="modal-demo">
+    <div class="modal-box">
+      <div class="tape-strip" style="background:rgba(180,210,255,0.65)"></div>
+      <button onclick="closeModal('modal-demo')" class="absolute top-4 right-5 text-2xl font-bold hover:text-[#ff4d4d]">✕</button>
+      <h3 class="text-3xl mb-2 mt-2">Watch a Demo 🎬</h3>
+      <div class="bg-[#2d2d2d] border-2 border-[#2d2d2d] rounded-lg flex items-center justify-center mb-4" style="height:180px;">
+        <div class="text-center text-white">
+          <div class="text-6xl mb-2 cursor-pointer hover:scale-110 transition" onclick="showToast('▶️ Demo video would play here!','info')">▶</div>
+          <p class="text-sm opacity-70">Click to play • 4 min preview</p>
+        </div>
+      </div>
+      <p class="text-base mb-4">See how our live project-based method works. Watch a real class snippet before enrolling.</p>
+      <button onclick="openModal('modal-enroll'); closeModal('modal-demo')" class="btn-press w-full bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] py-3 text-xl shadow-hard wobbly">Loved it? Enroll now →</button>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div class="modal-overlay" id="modal-contact">
+    <div class="modal-box">
+      <div class="thumbtack" style="background:#2d5da1"></div>
+      <button onclick="closeModal('modal-contact')" class="absolute top-4 right-5 text-2xl font-bold hover:text-[#ff4d4d]">✕</button>
+      <h3 class="text-3xl mb-4 mt-2">Contact Us ✉️</h3>
+      <input type="text" placeholder="Your name" class="search-input wobbly w-full mb-3">
+      <input type="email" placeholder="Email" class="search-input wobbly w-full mb-3">
+      <select class="search-input w-full mb-3" style="border-radius:12px; cursor:pointer;">
+        <option>🎓 Course inquiry</option>
+        <option>💼 Placement support</option>
+        <option>🤝 Partnership</option>
+        <option>🐛 Report an issue</option>
+      </select>
+      <textarea rows="3" placeholder="Your message..." class="search-input wobbly w-full mb-4" style="resize:none; border-radius:12px;"></textarea>
+      <button onclick="submitContact()" class="btn-press w-full bg-[#2d2d2d] text-white border-2 border-[#2d2d2d] py-3 text-xl shadow-hard wobbly">Send Message 📨</button>
+    </div>
+  </div>
+
+  <!-- MAIN WEBSITE CONTENT -->
+  <div id="main-content" style="display: none;">
+
+    <!-- STICKY NAVBAR -->
+    <nav class="sticky-nav">
+      <div class="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="text-3xl rotate-[-3deg]">⚡</div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight" style="font-family:'Kalam'">Core2<span class="text-[#ff4d4d]">Web</span></h1>
+        </div>
+        <!-- Desktop nav -->
+        <div class="hidden md:flex gap-6 text-lg items-center">
+          <a href="#courses" class="hover:text-[#ff4d4d] transition wavy-underline">Courses</a>
+          <a href="#features" class="hover:text-[#ff4d4d] transition wavy-underline">Features</a>
+          <a href="#pricing" class="hover:text-[#ff4d4d] transition wavy-underline">Pricing</a>
+          <a href="#faq" class="hover:text-[#ff4d4d] transition wavy-underline">FAQ</a>
+          <button onclick="openModal('modal-contact')" class="hover:text-[#ff4d4d] transition wavy-underline">Contact</button>
+        </div>
+        <div class="hidden md:flex gap-3 items-center">
+          <!-- Search bar -->
+          <div class="relative">
+            <input type="text" placeholder="Search courses..." id="nav-search" class="search-input pr-8" style="border-radius:12px; width:160px;" oninput="liveSearch(this.value)">
+            <span class="absolute right-2 top-2 text-gray-400">🔍</span>
+          </div>
+          <button onclick="openModal('modal-webinar')" class="btn-press bg-[#2d5da1] text-white border-2 border-[#2d2d2d] px-4 py-2 text-base shadow-hard-sm wobbly">Free Webinar</button>
+          <button onclick="openModal('modal-enroll')" class="btn-press bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] px-4 py-2 text-base shadow-hard-sm wobbly">Enroll Now</button>
+        </div>
+        <!-- Hamburger (mobile) -->
+        <button class="md:hidden text-2xl" onclick="toggleMobileMenu()" id="hamburger">☰</button>
+      </div>
+      <!-- Mobile menu -->
+      <div id="mobile-menu" class="max-w-5xl mx-auto px-6 pb-4 flex flex-col gap-3">
+        <a href="#courses" onclick="toggleMobileMenu()" class="text-lg hover:text-[#ff4d4d]">📚 Courses</a>
+        <a href="#features" onclick="toggleMobileMenu()" class="text-lg hover:text-[#ff4d4d]">⚙️ Features</a>
+        <a href="#pricing" onclick="toggleMobileMenu()" class="text-lg hover:text-[#ff4d4d]">💰 Pricing</a>
+        <a href="#faq" onclick="toggleMobileMenu()" class="text-lg hover:text-[#ff4d4d]">❓ FAQ</a>
+        <button onclick="openModal('modal-webinar'); toggleMobileMenu()" class="btn-press bg-[#2d5da1] text-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly">Free Webinar</button>
+        <button onclick="openModal('modal-enroll'); toggleMobileMenu()" class="btn-press bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly">Enroll Now</button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="max-w-5xl mx-auto px-6 py-12 md:py-20">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div class="relative reveal">
+          <div class="inline-block mb-3 sticky-tag text-sm md:text-base">🔥 industry-ready 🔥</div>
+          <h1 class="text-5xl md:text-7xl leading-[1.2] mb-5">Code like a <span class="text-[#ff4d4d] inline-block rotate-2">pro</span><br>from day one</h1>
+          <p class="text-xl md:text-2xl mb-8 text-[#2d2d2d]/80">Live projects · Mentor-driven · Placement support.</p>
+          <div class="flex flex-wrap gap-5">
+            <button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="btn-press bg-white border-[3px] border-[#2d2d2d] px-7 py-3 text-xl shadow-hard wobbly hover:bg-[#ff4d4d] hover:text-white">Explore courses</button>
+            <button onclick="openModal('modal-webinar')" class="btn-press bg-[#e5e0d8] border-[3px] border-[#2d2d2d] px-7 py-3 text-xl shadow-hard-sm wobbly hover:bg-[#2d5da1] hover:text-white">Join free webinar</button>
+          </div>
+          <div class="flex gap-3 mt-5 flex-wrap">
+            <button onclick="openModal('modal-demo')" class="btn-press bg-white border-2 border-[#2d2d2d] px-5 py-2 text-base shadow-hard-sm wobbly hover:bg-[#fff9c4]">🎬 Watch demo</button>
+            <button onclick="shareWebsite()" class="btn-press bg-white border-2 border-[#2d2d2d] px-5 py-2 text-base shadow-hard-sm wobbly hover:bg-[#fff9c4]">🔗 Share</button>
+          </div>
+        </div>
+        <div class="relative reveal">
+          <!-- Live stats ticker -->
+          <div class="bg-[#2d2d2d] text-white border-2 border-[#2d2d2d] wobbly-md px-4 py-2 mb-4 flex items-center gap-3">
+            <span class="inline-block w-3 h-3 bg-green-400 rounded-full animate-pulse"></span>
+            <span class="text-sm" id="live-ticker">🎓 3 students just enrolled in Full-Stack Master!</span>
+          </div>
+          <div class="bg-[#fff9c4] wobbly-lg border-[3px] border-[#2d2d2d] shadow-hard p-6 rotate-1">
+            <div class="absolute -top-3 left-6 w-12 h-12 bg-[#ff4d4d] rounded-full border-2 border-black shadow-hard-sm flex items-center justify-center text-white font-bold text-xl">!</div>
+            <p class="text-2xl md:text-3xl"><span class="font-bold text-[#2d5da1]">"Placement record: 94%"</span> — students crack top IT roles.</p>
+          </div>
+          <!-- Stats row -->
+          <div class="grid grid-cols-3 gap-3 mt-4">
+            <div class="bg-white border-2 border-[#2d2d2d] p-3 text-center shadow-hard-sm wobbly-md">
+              <div class="text-2xl font-bold text-[#ff4d4d] counter" data-target="4200">0</div>
+              <div class="text-xs">Students</div>
+            </div>
+            <div class="bg-white border-2 border-[#2d2d2d] p-3 text-center shadow-hard-sm wobbly-md">
+              <div class="text-2xl font-bold text-[#2d5da1] counter" data-target="200">0</div>
+              <div class="text-xs">Companies</div>
+            </div>
+            <div class="bg-white border-2 border-[#2d2d2d] p-3 text-center shadow-hard-sm wobbly-md">
+              <div class="text-2xl font-bold text-green-600 counter" data-target="94">0</div>
+              <div class="text-xs">% Placed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="max-w-5xl mx-auto px-6 py-16">
+      <div class="text-center mb-12 reveal">
+        <div class="inline-block sticky-tag mb-3">⚙️ scribble-powered learning ⚙️</div>
+        <h2 class="text-4xl md:text-5xl">Why Core2Web stands out</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="relative bg-white border-2 border-[#2d2d2d] wobbly-md shadow-card p-6 card-hover-rotate reveal">
+          <div class="tape-strip"></div>
+          <i class="fa-regular fa-building text-4xl mb-3"></i>
+          <h3 class="text-2xl font-bold">Live projects</h3>
+          <p class="mb-4">Real-world apps, portfolio ready.</p>
+          <div class="progress-bar-track mb-1"><div class="progress-bar-fill" style="width:90%"></div></div>
+          <p class="text-xs text-gray-500">90% of students land jobs with portfolio</p>
+          <button onclick="showToast('🏗️ Check out live project gallery!','info')" class="btn-press mt-3 w-full bg-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly hover:bg-[#fff9c4] text-sm">View Projects →</button>
+        </div>
+        <div class="relative bg-white border-2 border-[#2d2d2d] wobbly-md shadow-card p-6 card-hover-rotate rotate-1 reveal">
+          <div class="thumbtack"></div>
+          <i class="fa-solid fa-chalkboard-user text-4xl mb-3"></i>
+          <h3 class="text-2xl font-bold">1:1 mentorship</h3>
+          <p class="mb-4">Industry veterans guide you.</p>
+          <div class="flex -space-x-2 mb-3">
+            <div class="w-8 h-8 rounded-full bg-[#ff4d4d] border-2 border-white flex items-center justify-center text-white text-xs font-bold">RS</div>
+            <div class="w-8 h-8 rounded-full bg-[#2d5da1] border-2 border-white flex items-center justify-center text-white text-xs font-bold">AK</div>
+            <div class="w-8 h-8 rounded-full bg-green-500 border-2 border-white flex items-center justify-center text-white text-xs font-bold">PM</div>
+            <div class="w-8 h-8 rounded-full bg-[#2d2d2d] border-2 border-white flex items-center justify-center text-white text-xs font-bold">+8</div>
+          </div>
+          <button onclick="showToast('👨‍🏫 Meet our 11 expert mentors!','info')" class="btn-press w-full bg-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly hover:bg-[#fff9c4] text-sm">Meet Mentors →</button>
+        </div>
+        <div class="relative bg-[#fff9c4] border-2 border-[#2d2d2d] wobbly-md shadow-card p-6 card-hover-rotate -rotate-1 reveal">
+          <!-- <div class="absolute -top-2 -right-2 bg-[#ff4d4d] text-white text-xs px-2 rounded-full">hot!</div>
+          <i class="fa-regular fa-handshake text-4xl mb-3"></i>
+          <h3 class="text-2xl font-bold">Placement guarantee*</h3>
+          <p class="mb-4">200+ company tie-ups.</p> -->
+          <div class="flex flex-wrap gap-1 mb-3">
+            <span class="course-badge bg-white text-xs">TCS</span>
+            <span class="course-badge bg-white text-xs">Infosys</span>
+            <span class="course-badge bg-white text-xs">Wipro</span>
+            <span class="course-badge bg-white text-xs">+197</span>
+          </div>
+          <button onclick="openModal('modal-enroll'); document.getElementById('modal-course-title').textContent='Placement Program'" class="btn-press w-full bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly text-sm">Get Placed →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COURSES (with tabs + search) -->
+    <section id="courses" class="max-w-5xl mx-auto px-6 py-16">
+      <div class="text-center mb-8 reveal">
+        <div class="inline-block sticky-tag mb-3">📚 pick your path</div>
+        <h2 class="text-4xl md:text-5xl">Explore Courses</h2>
+      </div>
+      <!-- Search + Filter -->
+      <div class="flex flex-wrap gap-3 justify-center mb-6 reveal">
+        <input type="text" placeholder="🔍 Search courses..." class="search-input" style="border-radius:12px; min-width:220px;" id="course-search" oninput="filterCourses(this.value)">
+        <div class="flex gap-1">
+          <button class="tab-btn active" onclick="filterByLevel(this,'all')" style="border-radius:12px 0 0 12px">All</button>
+          <button class="tab-btn" onclick="filterByLevel(this,'beginner')" style="border-radius:0">Beginner</button>
+          <button class="tab-btn" onclick="filterByLevel(this,'advanced')" style="border-radius:0 12px 12px 0">Advanced</button>
+        </div>
+        <button onclick="sortCourses()" class="btn-press bg-white border-2 border-[#2d2d2d] px-4 py-2 shadow-hard-sm hover:bg-[#fff9c4]" style="border-radius:12px">⇅ Sort by price</button>
+      </div>
+
+      <div id="courses-grid" class="grid md:grid-cols-3 gap-8">
+        <!-- Course cards dynamically rendered -->
+      </div>
+      <div id="no-results" class="text-center py-8 text-xl hidden">
+        <div class="text-4xl mb-2">🔍</div>
+        <p>No courses found! Try a different search.</p>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS (slider) -->
+    <section class="max-w-5xl mx-auto px-6 py-16">
+      <div class="text-center mb-10 reveal">
+        <div class="inline-block sticky-tag mb-3">💬 real students, real results</div>
+        <h2 class="text-4xl md:text-5xl">Student voices</h2>
+      </div>
+      <div class="relative reveal">
+        <div id="testimonial-slides" class="overflow-hidden">
+          <div id="testimonial-track" style="display:flex; transition: transform 0.4s ease;">
+            <!-- filled by JS -->
+          </div>
+        </div>
+        <div class="flex justify-center gap-4 mt-6">
+          <button onclick="prevTestimonial()" class="btn-press bg-white border-2 border-[#2d2d2d] px-5 py-2 shadow-hard-sm wobbly hover:bg-[#fff9c4] text-lg">← Prev</button>
+          <div id="testimonial-dots" class="flex gap-2 items-center"></div>
+          <button onclick="nextTestimonial()" class="btn-press bg-white border-2 border-[#2d2d2d] px-5 py-2 shadow-hard-sm wobbly hover:bg-[#fff9c4] text-lg">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="max-w-5xl mx-auto px-6 py-16">
+      <div class="text-center mb-12 reveal">
+        <div class="inline-block sticky-tag mb-3">💰 honest pricing</div>
+        <h2 class="text-4xl md:text-5xl">Pick your stack</h2>
+        <!-- Toggle -->
+        <div class="flex justify-center gap-2 mt-4 items-center">
+          <span class="text-lg" id="billing-label-monthly" style="font-weight:700">Monthly</span>
+          <button onclick="toggleBilling()" id="billing-toggle" class="btn-press bg-[#2d2d2d] border-2 border-[#2d2d2d] px-6 py-2 text-white wobbly shadow-hard-sm">Switch to Annual 🗓️</button>
+          <span class="text-lg text-gray-400" id="billing-label-annual">Annual <span class="bg-green-200 border border-green-600 text-green-800 text-xs px-1 rounded">Save 20%</span></span>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8" id="pricing-grid">
+        <!-- Rendered by JS -->
+      </div>
+      <!-- Coupon strip -->
+      <div class="mt-10 reveal">
+        <div class="coupon max-w-md mx-auto text-center">
+          <p class="font-bold text-lg mb-1">🎁 Use code <span class="bg-[#ff4d4d] text-white px-2 rounded">CORE20</span> for 20% off!</p>
+          <p class="text-sm text-gray-600">Valid for first-time enrolments only.</p>
+          <button onclick="copyCoupon()" class="btn-press mt-3 bg-white border-2 border-[#2d2d2d] px-4 py-2 shadow-hard-sm wobbly hover:bg-[#fff9c4]">📋 Copy Code</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="max-w-5xl mx-auto px-6 py-16 bg-white border-y-2 border-dashed">
+      <div class="text-center mb-10 reveal">
+        <div class="inline-block sticky-tag mb-3">🗺️ your journey</div>
+        <h2 class="text-4xl md:text-5xl">How it works</h2>
+      </div>
+      <div class="grid md:grid-cols-4 gap-6" id="steps-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="max-w-3xl mx-auto px-6 py-16">
+      <div class="text-center mb-10 reveal">
+        <div class="inline-block sticky-tag mb-3">❓ got questions?</div>
+        <h2 class="text-4xl md:text-5xl">FAQ</h2>
+      </div>
+      <div id="faq-list" class="reveal">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="text-center mt-8">
+        <button onclick="openModal('modal-contact')" class="btn-press bg-white border-2 border-[#2d2d2d] px-6 py-3 text-xl shadow-hard wobbly hover:bg-[#fff9c4]">Still confused? Ask us ✉️</button>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER -->
+    <section class="max-w-5xl mx-auto px-6 py-16">
+      <div class="bg-[#2d2d2d] text-white wobbly-lg border-2 border-[#2d2d2d] shadow-hard-lg p-8 md:p-12 text-center relative reveal">
+        <div class="absolute top-4 left-6 text-3xl bounce-gentle">📬</div>
+        <div class="absolute top-4 right-6 text-3xl bounce-gentle" style="animation-delay:1s">✏️</div>
+        <h2 class="text-4xl md:text-5xl mb-3">Stay in the loop</h2>
+        <p class="text-xl mb-6 opacity-80">Weekly resources, job alerts & course drops. No spam ever.</p>
+        <div class="flex flex-wrap gap-3 justify-center max-w-lg mx-auto">
+          <input type="email" placeholder="your@email.com" id="newsletter-email" class="search-input flex-1 min-w-[200px]" style="background:#fff; border-radius:12px;">
+          <button onclick="subscribeNewsletter()" class="btn-press bg-[#ff4d4d] text-white border-2 border-white px-6 py-2 text-lg shadow-hard wobbly">Subscribe 🚀</button>
+        </div>
+        <p class="text-sm opacity-50 mt-3">Join 12,000+ learners. Unsubscribe anytime.</p>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="max-w-5xl mx-auto px-6 py-12 border-t-2 border-dashed">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-2xl">⚡</span>
+            <span class="text-2xl" style="font-family:'Kalam'; font-weight:700">Core2<span class="text-[#ff4d4d]">Web</span></span>
+          </div>
+          <p class="text-sm text-gray-600">Scribble your way to a tech career. Practical, hands-on, and mentor-driven.</p>
+          <div class="flex gap-3 mt-3">
+            <button onclick="showToast('🐦 @core2web on Twitter!','info')" class="btn-press bg-white border-2 border-[#2d2d2d] w-9 h-9 flex items-center justify-center shadow-hard-sm wobbly hover:bg-[#fff9c4]"><i class="fa-brands fa-twitter text-sm"></i></button>
+            <button onclick="showToast('💼 LinkedIn: Core2Web','info')" class="btn-press bg-white border-2 border-[#2d2d2d] w-9 h-9 flex items-center justify-center shadow-hard-sm wobbly hover:bg-[#fff9c4]"><i class="fa-brands fa-linkedin text-sm"></i></button>
+            <button onclick="showToast('📸 Instagram: @core2web','info')" class="btn-press bg-white border-2 border-[#2d2d2d] w-9 h-9 flex items-center justify-center shadow-hard-sm wobbly hover:bg-[#fff9c4]"><i class="fa-brands fa-instagram text-sm"></i></button>
+            <button onclick="showToast('🎥 YouTube: Core2Web Channel','info')" class="btn-press bg-white border-2 border-[#2d2d2d] w-9 h-9 flex items-center justify-center shadow-hard-sm wobbly hover:bg-[#fff9c4]"><i class="fa-brands fa-youtube text-sm"></i></button>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xl mb-3">Courses</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="filterByLevel(null,'beginner'); document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="hover:text-[#ff4d4d] hover:underline">Frontend + DSA</button></li>
+            <li><button onclick="filterByLevel(null,'advanced'); document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="hover:text-[#ff4d4d] hover:underline">Backend Pro</button></li>
+            <li><button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})" class="hover:text-[#ff4d4d] hover:underline">Full-Stack Master</button></li>
+            <li><button onclick="showToast('🔔 DevOps course coming soon!','info')" class="hover:text-[#ff4d4d] hover:underline">DevOps (coming soon)</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xl mb-3">Company</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="showToast('👥 About page coming soon!','info')" class="hover:text-[#ff4d4d] hover:underline">About us</button></li>
+            <li><button onclick="showToast('📰 Blog coming soon!','info')" class="hover:text-[#ff4d4d] hover:underline">Blog</button></li>
+            <li><button onclick="showToast('💼 Careers at Core2Web!','info')" class="hover:text-[#ff4d4d] hover:underline">Careers</button></li>
+            <li><button onclick="openModal('modal-contact')" class="hover:text-[#ff4d4d] hover:underline">Contact</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xl mb-3">Legal</h4>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="showToast('📄 Privacy policy','info')" class="hover:text-[#ff4d4d] hover:underline">Privacy Policy</button></li>
+            <li><button onclick="showToast('📋 Terms of service','info')" class="hover:text-[#ff4d4d] hover:underline">Terms of Service</button></li>
+            <li><button onclick="showToast('💰 Refund policy: 7-day money back!','success')" class="hover:text-[#ff4d4d] hover:underline">Refund Policy</button></li>
+          </ul>
+          <div class="mt-4">
+            <button onclick="scrollToTop()" class="btn-press bg-[#2d2d2d] text-white border-2 border-[#2d2d2d] px-4 py-2 shadow-hard-sm wobbly text-sm hover:bg-[#ff4d4d]">↑ Back to top</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t-2 border-dashed pt-6 text-center text-sm text-gray-500">
+        © 2025 Core2Web — scribble your way to success ✏️
+        <span class="mx-2">·</span>
+        Made with ❤️ in India
+        <span class="mx-2">·</span>
+        <button onclick="showToast('⭐ Thanks for visiting Core2Web!','success')" class="hover:text-[#ff4d4d] wavy-underline">Leave a review</button>
+      </div>
+    </footer>
+
+    <!-- Floating back-to-top -->
+    <button id="back-to-top" onclick="scrollToTop()" class="btn-press fixed bottom-6 left-6 bg-[#2d2d2d] text-white border-2 border-[#2d2d2d] w-12 h-12 rounded-full shadow-hard flex items-center justify-center text-xl hover:bg-[#ff4d4d] transition" style="display:none;">↑</button>
+
+    <!-- Floating help -->
+    <button onclick="openModal('modal-contact')" class="btn-press fixed bottom-6 right-6 bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] w-14 h-14 rounded-full shadow-hard flex items-center justify-center text-2xl hover:scale-110 transition z-50">💬</button>
+
+  </div><!-- end main-content -->
+
+  <script>
+    /* ========== REACT ORBIT (same as original) ========== */
+    const { useState, useEffect, memo } = React;
+    const icons = {
+      html: { color: '#E34F26', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg>' },
+      css: { color: '#1572B6', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.751L12 19.351l5.379-1.443.744-8.157z"/></svg>' },
+      javascript: { color: '#F7DF1E', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><rect width="24" height="24" fill="#F7DF1E"/><path d="M22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z"/></svg>' },
+      react: { color: '#61DAFB', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#61DAFB" stroke-width="1"><circle cx="12" cy="12" r="2.05" fill="#61DAFB"/><ellipse cx="12" cy="12" rx="11" ry="4.2"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(120 12 12)"/></svg>' },
+      node: { color: '#339933', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.998 24c-.321 0-.641-.084-.922-.247l-2.936-1.737c-.438-.245-.224-.332-.08-.383.585-.203.703-.25 1.328-.602.065-.037.151-.023.218.017l2.256 1.339c.082.045.198.045.275 0l8.795-5.076c.082-.047.135-.141.135-.241V6.921c0-.103-.055-.198-.137-.246l-8.791-5.072c-.081-.047-.189-.047-.273 0L2.075 6.675c-.084.048-.139.144-.139.246v10.146c0 .1.055.194.139.241l2.409 1.392c1.307.654 2.108-.116 2.108-.89V7.787c0-.142.114-.253.256-.253h1.115c.139 0 .255.112.255.253v10.021c0 1.745-.95 2.745-2.604 2.745-.508 0-.909 0-2.026-.551L1.352 18.675C.533 18.215 0 17.352 0 16.43V6.284c0-.922.533-1.786 1.352-2.245L10.147-.963c.8-.452 1.866-.452 2.657 0l8.796 5.002c.819.459 1.352 1.323 1.352 2.245v10.146c0 .922-.533 1.783-1.352 2.245l-8.796 5.078c-.28.163-.601.247-.926.247z"/></svg>' },
+      tailwind: { color: '#06B6D4', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"/></svg>' }
+    };
+    const SkillIcon = ({ type }) => {
+      const data = icons[type];
+      if (!data) return React.createElement('span', {}, '?');
+      return React.createElement('div', { dangerouslySetInnerHTML: { __html: data.svg }, style: { width: '100%', height: '100%', color: data.color } });
+    };
+    const skills = [
+      { id: 'html', r: 100, size: 40, speed: 1, icon: 'html', phase: 0, label: 'HTML5' },
+      { id: 'css', r: 100, size: 45, speed: 1, icon: 'css', phase: (2*Math.PI)/3, label: 'CSS3' },
+      { id: 'js', r: 100, size: 40, speed: 1, icon: 'javascript', phase: (4*Math.PI)/3, label: 'JavaScript' },
+      { id: 'react', r: 180, size: 50, speed: -0.6, icon: 'react', phase: 0, label: 'React' },
+      { id: 'node', r: 180, size: 45, speed: -0.6, icon: 'node', phase: (2*Math.PI)/3, label: 'Node.js' },
+      { id: 'tw', r: 180, size: 40, speed: -0.6, icon: 'tailwind', phase: (4*Math.PI)/3, label: 'Tailwind' }
+    ];
+    const OrbitingItem = memo(({ skill, angle }) => {
+      const [hover, setHover] = useState(false);
+      const x = Math.cos(angle) * skill.r, y = Math.sin(angle) * skill.r;
+      return React.createElement('div', {
+        style: { position: 'absolute', top: '50%', left: '50%', width: skill.size, height: skill.size, transform: `translate(calc(${x}px - 50%), calc(${y}px - 50%))`, transition: 'all 0.2s', zIndex: hover ? 20 : 10 },
+        onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false)
+      },
+        React.createElement('div', {
+          style: { width: '100%', height: '100%', background: '#1f2937', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: hover ? `0 0 20px ${icons[skill.icon]?.color}` : '0 4px 6px rgba(0,0,0,0.3)', transform: hover ? 'scale(1.15)' : 'scale(1)', transition: 'all 0.2s', cursor: 'pointer', padding: '8px' }
+        }, React.createElement(SkillIcon, { type: skill.icon }),
+          hover && React.createElement('div', { style: { position: 'absolute', bottom: '-32px', left: '50%', transform: 'translateX(-50%)', background: '#111', color: 'white', padding: '4px 8px', borderRadius: '12px', fontSize: '12px', whiteSpace: 'nowrap' } }, skill.label)
+        )
+      );
+    });
+    const GlowRing = ({ radius, color }) => {
+      const c = color === 'cyan' ? { primary: 'rgba(6,182,212,0.4)', secondary: 'rgba(6,182,212,0.2)', border: 'rgba(6,182,212,0.3)' } : { primary: 'rgba(147,51,234,0.4)', secondary: 'rgba(147,51,234,0.2)', border: 'rgba(147,51,234,0.3)' };
+      return React.createElement('div', { style: { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: radius*2, height: radius*2, borderRadius: '9999px', pointerEvents: 'none' } },
+        React.createElement('div', { style: { position: 'absolute', inset: 0, borderRadius: '9999px', background: `radial-gradient(circle, transparent 30%, ${c.secondary} 70%, ${c.primary} 100%)`, animation: 'pulseGlow 4s infinite' } }),
+        React.createElement('div', { style: { position: 'absolute', inset: 0, borderRadius: '9999px', border: `1px solid ${c.border}` } })
+      );
+    };
+    const OrbitingSkills = () => {
+      const [time, setTime] = useState(0);
+      useEffect(() => {
+        let frame, last = performance.now();
+        const animate = (now) => { setTime(t => t + (now - last)/1000); last = now; frame = requestAnimationFrame(animate); };
+        frame = requestAnimationFrame(animate);
+        return () => cancelAnimationFrame(frame);
+      }, []);
+      return React.createElement('div', { style: { width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+        React.createElement('div', { className: 'orbit-container', style: { position: 'relative' } },
+          React.createElement(GlowRing, { radius: 100, color: 'cyan' }),
+          React.createElement(GlowRing, { radius: 180, color: 'purple' }),
+          React.createElement('div', { style: { position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: 70, height: 70, background: 'linear-gradient(135deg, #1f2937, #111827)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, boxShadow: '0 0 30px rgba(6,182,212,0.5)' } }, React.createElement('span', { style: { fontSize: 32 } }, '⚡')),
+          skills.map(s => React.createElement(OrbitingItem, { key: s.id, skill: s, angle: time * s.speed + s.phase }))
+        )
+      );
+    };
+
+    /* ========== SPLASH ========== */
+    window.addEventListener('DOMContentLoaded', () => {
+      const rootEl = document.getElementById('orbiting-root');
+      if (rootEl) {
+        try { ReactDOM.createRoot(rootEl).render(React.createElement(OrbitingSkills)); } catch(e) { rootEl.innerHTML = '<div>Error</div>'; }
+      }
+      setTimeout(() => {
+        const splash = document.getElementById('intro-splash');
+        const main = document.getElementById('main-content');
+        if (splash) {
+          splash.classList.add('fade-out');
+          setTimeout(() => { splash.style.display = 'none'; if (main) { main.style.display = 'block'; initAll(); } }, 500);
+        }
+      }, 5000);
+    });
+
+    /* ========== TOAST ========== */
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      if (type === 'success') toast.style.background = '#d1fae5';
+      if (type === 'error') toast.style.background = '#fee2e2';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => { toast.classList.add('out'); setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    /* ========== MODAL ========== */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('modal-overlay')) {
+        e.target.classList.remove('open');
+      }
+    });
+
+    /* ========== MOBILE MENU ========== */
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('hamburger');
+      menu.classList.toggle('open');
+      btn.textContent = menu.classList.contains('open') ? '✕' : '☰';
+    }
+
+    /* ========== SCROLL TOP ========== */
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('back-to-top');
+      if (btn) btn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+    });
+
+    /* ========== SHARE ========== */
+    function shareWebsite() {
+      if (navigator.share) {
+        navigator.share({ title: 'Core2Web — IT Courses', url: window.location.href });
+      } else {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('🔗 Link copied to clipboard!', 'success');
+      }
+    }
+
+    /* ========== COUPON ========== */
+    function applyCoupon() {
+      const val = document.getElementById('coupon-input').value.trim().toUpperCase();
+      const msg = document.getElementById('coupon-msg');
+      if (val === 'CORE20') { msg.classList.remove('hidden'); showToast('🎉 Coupon applied! 20% off!', 'success'); }
+      else { showToast('❌ Invalid coupon code', 'error'); msg.classList.add('hidden'); }
+    }
+    function copyCoupon() {
+      navigator.clipboard.writeText('CORE20');
+      showToast('📋 Code CORE20 copied!', 'success');
+    }
+
+    /* ========== ENROLL ========== */
+    function submitEnroll() {
+      const name = document.getElementById('enroll-name').value.trim();
+      const email = document.getElementById('enroll-email').value.trim();
+      if (!name || !email) { showToast('⚠️ Please fill in name and email', 'error'); return; }
+      closeModal('modal-enroll');
+      showToast(`🎉 Welcome, ${name}! Enrollment confirmed!`, 'success');
+    }
+    function submitWebinar() {
+      const email = document.getElementById('webinar-email').value.trim();
+      if (!email) { showToast('⚠️ Please enter your email', 'error'); return; }
+      closeModal('modal-webinar');
+      showToast('✅ Seat reserved! Check your inbox.', 'success');
+    }
+    function submitContact() {
+      closeModal('modal-contact');
+      showToast('📨 Message sent! We\'ll reply within 24hrs.', 'success');
+    }
+    function subscribeNewsletter() {
+      const email = document.getElementById('newsletter-email').value.trim();
+      if (!email) { showToast('⚠️ Enter your email!', 'error'); return; }
+      document.getElementById('newsletter-email').value = '';
+      showToast('🚀 You\'re subscribed! Welcome aboard.', 'success');
+    }
+
+    /* ========== BILLING TOGGLE ========== */
+    let isAnnual = false;
+    function toggleBilling() {
+      isAnnual = !isAnnual;
+      const btn = document.getElementById('billing-toggle');
+      btn.textContent = isAnnual ? 'Switch to Monthly 📅' : 'Switch to Annual 🗓️';
+      renderPricing();
+      showToast(isAnnual ? '🗓️ Annual pricing — 20% saved!' : '📅 Back to monthly pricing', 'info');
+    }
+
+    /* ========== LIVE TICKER ========== */
+    const tickerMessages = [
+      '🎓 3 students just enrolled in Full-Stack Master!',
+      '🏆 Priya R. just got placed at TCS!',
+      '📚 New batch starting Monday — 12 seats left!',
+      '⭐ Rahul M. left a 5-star review!',
+      '🔥 Backend Pro batch 50% full!'
+    ];
+    let tickerIdx = 0;
+    function rotateTicker() {
+      tickerIdx = (tickerIdx + 1) % tickerMessages.length;
+      const el = document.getElementById('live-ticker');
+      if (el) { el.style.opacity = 0; setTimeout(() => { el.textContent = tickerMessages[tickerIdx]; el.style.opacity = 1; }, 300); }
+    }
+
+    /* ========== DATA ========== */
+    const coursesData = [
+      { id: 1, title: 'Backend Pro', price: 599, level: 'advanced', rating: 4.6, reviews: 312, badge: 'Advanced', color: 'white', hours: '80hrs', tag: '' },
+      { id: 2, title: 'Full-Stack Master', price: 999, level: 'advanced', rating: 4.9, reviews: 891, badge: 'Most Popular', color: '#fff9c4', hours: '120hrs', tag: 'most placed', scale: true },
+      { id: 3, title: 'Frontend + DSA', price: 449, level: 'beginner', rating: 4.7, reviews: 540, badge: 'Beginner', color: 'white', hours: '60hrs', tag: '' },
+      { id: 4, title: 'React Mastery', price: 349, level: 'beginner', rating: 4.5, reviews: 220, badge: 'Trending', color: '#e8f4ff', hours: '45hrs', tag: 'new' },
+      { id: 5, title: 'Node.js + APIs', price: 499, level: 'advanced', rating: 4.8, reviews: 175, badge: 'Advanced', color: 'white', hours: '55hrs', tag: '' },
+      { id: 6, title: 'DSA + Interview Prep', price: 299, level: 'beginner', rating: 4.6, reviews: 408, badge: 'Hot', color: '#fff9c4', hours: '40hrs', tag: 'hot' }
+    ];
+
+    let currentFilter = 'all', sortAsc = true, searchQuery = '';
+
+    function renderStars(rating) {
+      const full = Math.floor(rating), half = rating % 1 >= 0.5;
+      let s = '';
+      for (let i = 0; i < full; i++) s += '<span class="star">★</span>';
+      if (half) s += '<span class="star">½</span>';
+      return s;
+    }
+
+    function renderCourses() {
+      let data = [...coursesData];
+      if (currentFilter !== 'all') data = data.filter(c => c.level === currentFilter);
+      if (searchQuery) data = data.filter(c => c.title.toLowerCase().includes(searchQuery.toLowerCase()));
+      data.sort((a, b) => sortAsc ? a.price - b.price : b.price - a.price);
+      const grid = document.getElementById('courses-grid');
+      const noRes = document.getElementById('no-results');
+      if (!data.length) { grid.innerHTML = ''; noRes.classList.remove('hidden'); return; }
+      noRes.classList.add('hidden');
+      grid.innerHTML = data.map(c => {
+        const p = isAnnual ? Math.round(c.price * 0.8) : c.price;
+        return `
+          <div class="relative bg-[${c.color}] border-2 border-[#2d2d2d] wobbly-md shadow-card p-6 card-hover-rotate ${c.scale ? 'scale-105' : ''}">
+            ${c.tag ? `<div class="absolute -top-3 left-4 bg-[#ff4d4d] text-white px-2 text-sm rotate-[-8deg] border border-white">${c.tag}</div>` : ''}
+            <span class="course-badge bg-[#2d2d2d] text-white mb-2 inline-block">${c.badge}</span>
+            <h3 class="text-2xl font-bold mb-1">${c.title}</h3>
+            <div class="flex items-center gap-2 mb-2 text-sm">
+              <span>${renderStars(c.rating)}</span>
+              <span class="font-bold">${c.rating}</span>
+              <span class="text-gray-500">(${c.reviews} reviews)</span>
+            </div>
+            <div class="text-sm text-gray-600 mb-3">⏱ ${c.hours} · ${c.level === 'beginner' ? '🟢 Beginner' : '🔴 Advanced'}</div>
+            <div class="flex items-center gap-2 mb-4">
+              <span class="text-3xl font-bold">$${p}</span>
+              ${isAnnual ? `<span class="text-sm line-through text-gray-400">$${c.price}</span><span class="bg-green-200 text-green-800 text-xs px-1 border border-green-500 rounded">-20%</span>` : ''}
+            </div>
+            <div class="flex gap-2">
+              <button onclick="document.getElementById('modal-course-title').textContent='${c.title}'; openModal('modal-enroll')" class="btn-press flex-1 bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly text-sm">Enroll →</button>
+              <button onclick="openModal('modal-demo')" class="btn-press bg-white border-2 border-[#2d2d2d] px-3 py-2 shadow-hard-sm wobbly text-sm hover:bg-[#fff9c4]">Preview</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function filterCourses(q) { searchQuery = q; renderCourses(); }
+    function filterByLevel(btn, level) {
+      currentFilter = level;
+      if (btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderCourses();
+    }
+    function sortCourses() { sortAsc = !sortAsc; renderCourses(); showToast(sortAsc ? '⬆️ Sorted: low to high' : '⬇️ Sorted: high to low', 'info'); }
+    function liveSearch(q) { filterCourses(q); }
+
+    /* ========== PRICING ========== */
+    const pricingData = [
+      { title: 'Backend Pro', monthly: 599, tag: '', color: 'white', features: ['Node.js + Express', 'MongoDB + SQL', 'REST APIs', '80hrs content', '3 live projects', 'Certificate'] },
+      { title: 'Full-Stack Master', monthly: 999, tag: 'most placed', color: '#fff9c4', features: ['Everything in Backend', 'React + Next.js', 'DevOps basics', '120hrs content', '8 live projects', 'Job guarantee*', '1:1 mentorship'], highlight: true },
+      { title: 'Frontend + DSA', monthly: 449, tag: '', color: 'white', features: ['HTML/CSS/JS', 'React basics', 'DSA in JS', '60hrs content', '2 live projects', 'Certificate'] }
+    ];
+    function renderPricing() {
+      const grid = document.getElementById('pricing-grid');
+      grid.innerHTML = pricingData.map(p => {
+        const price = isAnnual ? Math.round(p.monthly * 0.8) : p.monthly;
+        return `
+          <div class="relative bg-[${p.color}] border-[${p.highlight ? 3 : 2}px] border-[#2d2d2d] wobbly-md p-6 shadow-hard${p.highlight ? '-lg' : '-sm'} ${p.highlight ? 'scale-105' : ''}">
+            ${p.tag ? `<div class="absolute -top-3 left-4 bg-[#ff4d4d] text-white px-2 text-sm rotate-[-8deg]">${p.tag}</div>` : ''}
+            <h3 class="text-2xl font-bold mb-2">${p.title}</h3>
+            <div class="flex items-end gap-2 my-3">
+              <span class="text-4xl font-bold">$${price}</span>
+              <span class="text-sm text-gray-500 mb-1">${isAnnual ? '/yr' : '/mo'}</span>
+              ${isAnnual ? `<span class="text-sm line-through text-gray-400 mb-1">$${p.monthly}</span>` : ''}
+            </div>
+            <ul class="space-y-1 mb-4 text-sm">
+              ${p.features.map(f => `<li>✅ ${f}</li>`).join('')}
+            </ul>
+            <button onclick="document.getElementById('modal-course-title').textContent='${p.title}'; openModal('modal-enroll')" class="btn-press w-full ${p.highlight ? 'bg-[#ff4d4d] text-white' : 'bg-white'} border-2 border-[#2d2d2d] py-2 shadow-hard-sm wobbly">${p.highlight ? 'Get Started 🚀' : 'Enroll'}</button>
+          </div>`;
+      }).join('');
+    }
+
+    /* ========== TESTIMONIALS ========== */
+    const testimonials = [
+      { name: 'Priya R.', role: 'SDE @ TCS', text: 'Core2Web changed my life. Got placed within 3 months of completion!', stars: 5, avatar: 'PR' },
+      { name: 'Amit K.', role: 'Frontend Dev @ Infosys', text: 'The live projects made my portfolio stand out in every interview.', stars: 5, avatar: 'AK' },
+      { name: 'Sneha M.', role: 'Full-Stack Dev @ Wipro', text: 'Mentors were always available. Best investment I made in my career.', stars: 5, avatar: 'SM' },
+      { name: 'Rohan D.', role: 'Backend Dev @ HCL', text: 'From zero to job-ready in 6 months. Highly recommended!', stars: 4, avatar: 'RD' }
+    ];
+    let tIdx = 0;
+    function renderTestimonials() {
+      const track = document.getElementById('testimonial-track');
+      const dots = document.getElementById('testimonial-dots');
+      track.innerHTML = testimonials.map((t, i) => `
+        <div style="min-width:100%; padding: 0 1rem; box-sizing: border-box;">
+          <div class="bg-white border-2 border-[#2d2d2d] wobbly-lg shadow-hard p-6 max-w-xl mx-auto">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-12 h-12 rounded-full bg-[#2d2d2d] text-white flex items-center justify-center font-bold border-2 border-[#2d2d2d]">${t.avatar}</div>
+              <div><p class="font-bold text-lg">${t.name}</p><p class="text-sm text-gray-500">${t.role}</p></div>
+              <div class="ml-auto">${'<span class="star">★</span>'.repeat(t.stars)}</div>
+            </div>
+            <p class="text-xl">"${t.text}"</p>
+          </div>
+        </div>`).join('');
+      dots.innerHTML = testimonials.map((_, i) => `<div class="nav-dot ${i===0?'active':''}" onclick="goToTestimonial(${i})" id="dot-${i}"></div>`).join('');
+    }
+    function goToTestimonial(i) {
+      tIdx = i;
+      document.getElementById('testimonial-track').style.transform = `translateX(-${i * 100}%)`;
+      document.querySelectorAll('.nav-dot').forEach((d, j) => d.classList.toggle('active', i === j));
+    }
+    function nextTestimonial() { goToTestimonial((tIdx + 1) % testimonials.length); }
+    function prevTestimonial() { goToTestimonial((tIdx - 1 + testimonials.length) % testimonials.length); }
+
+    /* ========== STEPS ========== */
+    const steps = [
+      { num: '01', icon: '📝', title: 'Choose a course', desc: 'Pick your stack — beginner or advanced.' },
+      { num: '02', icon: '💻', title: 'Learn by building', desc: 'Live classes + real projects every week.' },
+      { num: '03', icon: '🧑‍🏫', title: 'Get mentored', desc: 'Regular 1:1 sessions with industry pros.' },
+      { num: '04', icon: '🏆', title: 'Get placed', desc: 'We connect you with 200+ hiring partners.' }
+    ];
+    function renderSteps() {
+      const grid = document.getElementById('steps-grid');
+      grid.innerHTML = steps.map((s, i) => `
+        <div class="relative text-center reveal">
+          <div class="bg-[#fff9c4] border-2 border-[#2d2d2d] wobbly-md p-5 shadow-card card-hover-rotate">
+            <div class="w-10 h-10 bg-[#ff4d4d] text-white border-2 border-[#2d2d2d] rounded-full flex items-center justify-center font-bold text-sm mx-auto mb-3 shadow-hard-sm">${s.num}</div>
+            <div class="text-4xl mb-2">${s.icon}</div>
+            <h4 class="text-xl font-bold mb-1">${s.title}</h4>
+            <p class="text-sm">${s.desc}</p>
+          </div>
+          ${i < steps.length - 1 ? '<div class="hidden md:block absolute top-1/2 -right-4 text-2xl" style="transform:translateY(-50%)">→</div>' : ''}
+        </div>`).join('');
+    }
+
+    /* ========== FAQ ========== */
+    const faqs = [
+      { q: 'Do I need prior coding experience?', a: 'No! Our beginner tracks start from absolute zero. Just bring curiosity and dedication.' },
+      { q: 'How are classes delivered?', a: 'Live online classes via Zoom + recorded sessions. You get lifetime access to all recordings.' },
+      { q: 'What is the placement guarantee?', a: 'We offer 100% placement assistance with 200+ companies. Conditions apply — see website for full details.' },
+      { q: 'Can I get a refund?', a: 'Yes! We offer a 7-day money-back guarantee, no questions asked.' },
+      { q: 'How long are the courses?', a: 'Courses range from 2 months (Frontend + DSA) to 6 months (Full-Stack Master) with flexible batch timings.' },
+      { q: 'Is the certificate recognized?', a: 'Our certificates are industry-recognized and accepted by TCS, Infosys, Wipro, and 200+ partner companies.' }
+    ];
+    function renderFAQ() {
+      const list = document.getElementById('faq-list');
+      list.innerHTML = faqs.map((f, i) => `
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFAQ(${i})">
+            <span>${f.q}</span>
+            <span id="faq-arrow-${i}" style="transition:transform 0.3s">▼</span>
+          </button>
+          <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+        </div>`).join('');
+    }
+    function toggleFAQ(i) {
+      const ans = document.getElementById(`faq-a-${i}`);
+      const arrow = document.getElementById(`faq-arrow-${i}`);
+      const isOpen = ans.classList.contains('open');
+      document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+      document.querySelectorAll('[id^="faq-arrow-"]').forEach(a => a.style.transform = 'rotate(0deg)');
+      if (!isOpen) { ans.classList.add('open'); arrow.style.transform = 'rotate(180deg)'; }
+    }
+
+    /* ========== COUNTERS ========== */
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        let start = 0, duration = 1500, step = target / (duration / 16);
+        const timer = setInterval(() => {
+          start = Math.min(start + step, target);
+          el.textContent = Math.floor(start) + (target === 94 ? '%' : '+');
+          if (start >= target) clearInterval(timer);
+        }, 16);
+      });
+    }
+
+    /* ========== SCROLL REVEAL ========== */
+    function initReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    /* ========== INIT ========== */
+    function initAll() {
+      renderCourses();
+      renderPricing();
+      renderTestimonials();
+      renderSteps();
+      renderFAQ();
+      animateCounters();
+      initReveal();
+      setInterval(rotateTicker, 4000);
+      // Auto-advance testimonials
+      setInterval(nextTestimonial, 6000);
+    }
+  </script>
+</body>
+</html>
